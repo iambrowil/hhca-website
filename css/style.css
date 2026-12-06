@@ -257,3 +257,5 @@ h2 em { color: var(--maroon); }
 /* ---- Header scroll effect ---- */
 .site-header { transition: box-shadow .25s ease; }
 .site-header.scrolled { box-shadow: 0 6px 24px rgba(32, 29, 30, .1); }
+/* ---- Active navigation link ---- */
+.primary-nav a.active { color: var(--maroon); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
