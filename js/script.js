@@ -18,3 +18,14 @@ if (menuButton && navigation) {
 
 const year = document.querySelector("#year");
 if (year) year.textContent = new Date().getFullYear();
+
+const siteHeader = document.querySelector(".site-header");
+
+if (siteHeader) {
+  const updateHeader = () => {
+    siteHeader.classList.toggle("scrolled", window.scrollY > 10);
+  };
+
+  updateHeader();
+  window.addEventListener("scroll", updateHeader, { passive: true });
+}
