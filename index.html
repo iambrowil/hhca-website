@@ -102,6 +102,19 @@
     <!-- HERO SECTION -->
     <section class="hero" id="home">
 
+      <!-- HERO VIDEO PLACEHOLDER
+           When the school provides a 20 to 30 second clip (MP4, under 8 MB):
+           1. Put hero.mp4 and hero-poster.webp inside the assets folder.
+           2. Paste the video tag below here.
+           3. Add CSS for .hero-video (position absolute, inset 0, object-fit cover, low opacity).
+           4. Hide it for visitors who prefer reduced motion.
+
+           <video class="hero-video" autoplay muted loop playsinline
+                  poster="./assets/hero-poster.webp" aria-hidden="true">
+             <source src="./assets/hero.mp4" type="video/mp4">
+           </video>
+      -->
+
       <div class="hero-pattern" aria-hidden="true"></div>
 
       <div class="hero-inner">
@@ -139,15 +152,13 @@
         </div>
 
 
-        <!-- HERO IMAGE PLACEHOLDER -->
+        <!-- HERO EMBLEM -->
         <div class="hero-emblem">
 
           <div class="emblem-ring">
             <img src="./assets/hhca-logo.webp"
                  alt="Holy Heart Christian Academy logo">
           </div>
-
-      
 
         </div>
 
@@ -243,6 +254,69 @@
         </div>
 
       </div>
+
+      <!-- MISSION / VISION / HISTORY (expandable) -->
+      <div class="info-panels">
+
+        <details class="info-panel">
+          <summary>Mission</summary>
+          <p class="placeholder-text">
+            PLACEHOLDER: official mission statement to be provided by the school.
+          </p>
+        </details>
+
+        <details class="info-panel">
+          <summary>Vision</summary>
+          <p class="placeholder-text">
+            PLACEHOLDER: official vision statement to be provided by the school.
+          </p>
+        </details>
+
+        <details class="info-panel">
+          <summary>School history</summary>
+          <p class="placeholder-text">
+            PLACEHOLDER: verified history and founding details to be provided by the school.
+          </p>
+        </details>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- HHCA AT A GLANCE (figures pending verification) -->
+    <section class="stats section" aria-labelledby="stats-heading">
+
+      <h2 id="stats-heading" class="sr-only">HHCA at a glance</h2>
+
+      <div class="stats-grid">
+
+        <div class="stat">
+          <span class="stat-number">&mdash;</span>
+          <span class="stat-label">Learners enrolled</span>
+        </div>
+
+        <div class="stat">
+          <span class="stat-number">&mdash;</span>
+          <span class="stat-label">Teachers and staff</span>
+        </div>
+
+        <div class="stat">
+          <span class="stat-number">&mdash;</span>
+          <span class="stat-label">Grade levels offered</span>
+        </div>
+
+        <div class="stat">
+          <span class="stat-number">&mdash;</span>
+          <span class="stat-label">Years of service</span>
+        </div>
+
+      </div>
+
+      <p class="placeholder-note">
+        PLACEHOLDER: add only figures verified and supplied by the school.
+      </p>
 
     </section>
 
@@ -451,6 +525,59 @@
         </div>
 
       </div>
+
+    </section>
+
+
+
+    <!-- CAMPUS LIFE PHOTO GALLERY -->
+    <section class="gallery section" id="gallery">
+
+      <div class="section-label">
+        CAMPUS LIFE / PHOTO GALLERY
+      </div>
+
+      <h2>
+        Life at <em>HHCA.</em>
+      </h2>
+
+      <div class="gallery-grid">
+
+        <div class="gallery-tile">
+          <span>PHOTO PLACEHOLDER</span>
+          <small>Campus building: Exterior and grounds</small>
+        </div>
+
+        <div class="gallery-tile">
+          <span>PHOTO PLACEHOLDER</span>
+          <small>Classroom learning: Students and teachers in class</small>
+        </div>
+
+        <div class="gallery-tile">
+          <span>PHOTO PLACEHOLDER</span>
+          <small>Students and teachers: Portraits with permission</small>
+        </div>
+
+        <div class="gallery-tile">
+          <span>PHOTO PLACEHOLDER</span>
+          <small>School events: Celebrations and programs</small>
+        </div>
+
+        <div class="gallery-tile">
+          <span>PHOTO PLACEHOLDER</span>
+          <small>Activities: Clubs, sports, projects</small>
+        </div>
+
+        <div class="gallery-tile">
+          <span>PHOTO PLACEHOLDER</span>
+          <small>Facilities: Library, labs, playground</small>
+        </div>
+
+      </div>
+
+      <p class="placeholder-note">
+        PLACEHOLDER: use only photos approved by the school, with parent and guardian permission for students.
+      </p>
 
     </section>
 
