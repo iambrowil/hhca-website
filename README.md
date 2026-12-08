@@ -39,6 +39,9 @@ framework.
   `data/gallery.json` and `data/news.json`. Newest entries appear first, and
   visitors can swipe or use the arrow buttons. If a file is missing or empty,
   a friendly message is shown instead of an empty row.
+- **YouTube and Facebook video cards:** an entry can include a `video_url`. A
+  play button loads the player only after a click, and a direct “Watch on …”
+  link is always provided as a fallback.
 - **Sections:** About (expandable Mission / Vision / School history), HHCA at a
   glance, Academics, Admissions, Student Life, Photo gallery, Announcements,
   News and Contact.
@@ -80,11 +83,18 @@ minute, then refresh).
 - **Gallery and news** live in `data/gallery.json` and `data/news.json`. Each
   entry needs a `date` in `YYYY-MM-DD` form. Order in the file does not matter:
   the page always shows the newest entry first.
-  - Gallery entry: `date`, `image`, `alt`, `caption`.
+  - Gallery entry: `date`, `caption`, and an `image` + `alt` (or a YouTube
+    `video_url`).
   - News entry: `date`, `title`, and optionally `image`, `alt`, `caption` and
     `facebook_url`.
   - `image` can be a path such as `./assets/photo.webp` or a full web address.
     `alt` is the short description read aloud by screen readers.
+  - Optional `video_url` on either file: a YouTube or Facebook video link.
+    YouTube cards can use their automatic thumbnail; for Facebook, add an
+    `image` to use as the cover. The player loads only after a click, and a
+    “Watch on …” link is always shown.
+- **Captions are typed, not copied.** The website does not download captions
+  from Facebook or YouTube; write the caption in the JSON file (or in your CMS).
 - **Photos:** put new image files in `assets/`, then point the JSON `image` field
   (or the HTML/CSS) at the new filename.
 - **Hero video:** a ready-to-use `<video>` example is commented out in
@@ -102,11 +112,25 @@ Example gallery entry:
 }
 ```
 
+Example video post:
+
+```json
+{
+  "date": "2026-12-08",
+  "title": "Foundation Day highlights",
+  "caption": "A short look at our Foundation Day celebration.",
+  "video_url": "https://www.youtube.com/watch?v=VIDEO_ID",
+  "image": "./assets/foundation-day-cover.webp"
+}
+```
+
+For Facebook, keep `image` as the cover because Facebook does not provide a
+thumbnail automatically. Use the video's public post link for `video_url`.
+
 ## Current limitations
 
-- Mission, vision, school history, statistics, programs and announcement text
-  are **placeholders** and must be replaced with verified, school-approved
-  content.
+- School history, statistics, programs and announcement text remain
+  **placeholders** and must be replaced with verified, school-approved content.
 - The entries in `data/gallery.json` and `data/news.json` are **sample
   placeholders**. Replace them with approved school photos and posts. Use only
   images approved by the school, with parent/guardian permission for students.
@@ -116,12 +140,18 @@ Example gallery entry:
   no forms that collect personal information.
 - The page uses `<meta name="robots" content="noindex, nofollow">`, so search
   engines are asked not to index it while it is a draft.
+- **Video embeds depend on the platform.** YouTube is reliable. Facebook
+  embeds work only for public posts and some videos still block embedding or
+  are hidden by ad blockers; the “Watch on Facebook” link is the fallback.
+  YouTube thumbnails/players come from Google, and Facebook embeds may set
+  cookies.
 - Fonts are loaded from Google Fonts, so the page needs an internet connection
   to show the intended typefaces (system fallbacks are used offline).
 
 ## Before going fully public
 
-1. Verify all school history, programs and statistics with the administration.
+1. Confirm the Mission and Vision wording with the administration, then verify
+   school history, programs and statistics.
 2. Replace introductory copy with approved school messaging.
 3. Replace the sample entries in `data/gallery.json` and `data/news.json` with
    real, approved content and photographs.

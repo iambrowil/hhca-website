@@ -1,5 +1,5 @@
 {
-  "_help": "Each post needs a date (YYYY-MM-DD) and a title. Image, caption and facebook_url are optional. Order in this file does not matter: the website always shows the newest first.",
+  "_help": "Each post needs a date (YYYY-MM-DD) and a title. Image, caption, facebook_url and video_url (YouTube or Facebook) are optional. Order in this file does not matter: the website always shows the newest first.",
   "items": [
     {
       "date": "2026-12-05",

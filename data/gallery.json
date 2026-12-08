@@ -1,5 +1,5 @@
 {
-  "_help": "Each photo needs a date (YYYY-MM-DD), an image path or web address, and a short description for screen readers (alt). Order in this file does not matter: the website always shows the newest first.",
+  "_help": "Each entry needs a date (YYYY-MM-DD). Add an image path or web address plus a short description for screen readers (alt), or an optional video_url (YouTube or Facebook). YouTube can use its automatic thumbnail; Facebook needs an image for the cover. Order in this file does not matter: the website always shows the newest first.",
   "items": [
     {
       "date": "2026-12-05",

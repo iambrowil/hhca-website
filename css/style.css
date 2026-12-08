@@ -230,6 +230,13 @@ h2 em { color: var(--maroon); font-weight: 600; }
 .slide-text { display: -webkit-box; margin: 0; overflow: hidden; color: var(--muted); font-size: 14px; line-height: 1.7; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; }
 .slide-link { align-self: flex-start; margin-top: 4px; padding-bottom: 3px; color: var(--maroon); font-size: 13px; font-weight: 700; text-decoration: none; border-bottom: 1px solid #cda5b0; }
 
+/* Video cards: the play button loads the player only when it is clicked */
+.slide-play { position: absolute; z-index: 2; left: 50%; top: 50%; width: 64px; height: 64px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(136, 10, 39, .92); color: #fff; cursor: pointer; transform: translate(-50%, -50%); box-shadow: 0 8px 24px rgba(32, 29, 30, .3); transition: background .2s ease, transform .2s ease; }
+.slide-play:hover { background: var(--maroon); transform: translate(-50%, -50%) scale(1.06); }
+.slide-play:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 7px rgba(136, 10, 39, .65); }
+.slide-play-icon { width: 0; height: 0; margin-left: 4px; border-top: 10px solid transparent; border-bottom: 10px solid transparent; border-left: 16px solid #fff; }
+.slide-embed { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+
 /* Cards fade up as they slide into view (class added by script.js) */
 .js-reveal .slide { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s ease; }
 .js-reveal .slide.is-visible { opacity: 1; transform: none; }

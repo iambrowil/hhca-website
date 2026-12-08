@@ -160,6 +160,54 @@ const safeUrl = (value) => {
   }
 };
 
+/** Recognises YouTube and Facebook video links. Other links are ignored. */
+const parseVideo = (value) => {
+  const url = safeUrl(value);
+  if (!url) return null;
+  const parsed = new URL(url);
+  const host = parsed.hostname.toLowerCase().replace(/^www\./, "").replace(/^m\./, "");
+  const youtubeId = /^[A-Za-z0-9_-]{6,}$/;
+
+  if (host === "youtu.be") {
+    const id = parsed.pathname.split("/")[1];
+    if (!youtubeId.test(id)) return null;
+    return {
+      provider: "YouTube",
+      watch: url,
+      embed: `https://www.youtube-nocookie.com/embed/${id}`,
+      thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    };
+  }
+
+  if (host === "youtube.com" || host.endsWith(".youtube.com")) {
+    let id = parsed.searchParams.get("v");
+    if (!id) {
+      const match = /^\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{6,})/.exec(parsed.pathname);
+      if (match) id = match[1];
+    }
+    if (!id || !youtubeId.test(id)) return null;
+    return {
+      provider: "YouTube",
+      watch: url,
+      embed: `https://www.youtube-nocookie.com/embed/${id}`,
+      thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    };
+  }
+
+  if (host === "fb.watch" || host === "facebook.com" || host.endsWith(".facebook.com")) {
+    const isPost = /\/(posts|permalink\.php|story\.php)/.test(parsed.pathname) || parsed.searchParams.has("story_fbid");
+    const plugin = isPost ? "post" : "video";
+    return {
+      provider: "Facebook",
+      watch: url,
+      embed: `https://www.facebook.com/plugins/${plugin}.php?href=${encodeURIComponent(url)}&show_text=false`,
+      thumbnail: null,
+    };
+  }
+
+  return null;
+};
+
 /** Small helper: create an element with a class and plain text. */
 const makeEl = (tag, className, text) => {
   const el = document.createElement(tag);
@@ -172,26 +220,62 @@ const makeEl = (tag, className, text) => {
 const buildSlide = (item, date, index, kind) => {
   const slide = makeEl("article", "slide");
   const media = makeEl("div", "slide-media");
+  const video = parseVideo(item.video_url);
+  const title = kind === "news" && item.title ? String(item.title) : "";
+  const caption = item.caption ? String(item.caption) : "";
+  const videoLabel = title || caption || "school video";
 
-  const showPlaceholder = () => media.append(makeEl("span", "slide-empty", "PHOTO PLACEHOLDER"));
-  const imageUrl = safeUrl(item.image);
-
-  if (imageUrl) {
+  const showPlaceholder = (text) => media.append(makeEl("span", "slide-empty", text));
+  const addImage = (src, alt) => {
     const img = document.createElement("img");
-    img.src = imageUrl;
-    img.alt = item.alt ? String(item.alt) : "";
+    img.src = src;
+    img.alt = alt;
     img.loading = "lazy";
     img.decoding = "async";
     img.addEventListener("error", () => {
       img.remove();
-      showPlaceholder();
+      media.prepend(makeEl("span", "slide-empty", video ? "VIDEO" : "PHOTO PLACEHOLDER"));
     });
     media.append(img);
+  };
+
+  const imageUrl = safeUrl(item.image);
+  if (imageUrl) {
+    addImage(imageUrl, item.alt ? String(item.alt) : "");
+  } else if (video && video.thumbnail) {
+    /* YouTube supplies a thumbnail, so a separate cover image is optional. */
+    addImage(video.thumbnail, "");
   } else {
-    showPlaceholder();
+    showPlaceholder(video ? "VIDEO" : "PHOTO PLACEHOLDER");
   }
 
   if (index === 0) media.append(makeEl("span", "slide-badge", "LATEST"));
+
+  if (video) {
+    const play = makeEl("button", "slide-play");
+    play.type = "button";
+    play.setAttribute("aria-label", `Play video: ${videoLabel}`);
+    play.append(makeEl("span", "slide-play-icon"));
+
+    play.addEventListener("click", () => {
+      /* The player is only loaded after a click, so the page stays fast. */
+      const iframe = document.createElement("iframe");
+      iframe.className = "slide-embed";
+      iframe.src = video.provider === "YouTube"
+        ? `${video.embed}?autoplay=1&rel=0`
+        : `${video.embed}&autoplay=true`;
+      iframe.title = `${videoLabel} (${video.provider} video)`;
+      iframe.loading = "lazy";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      media.replaceChildren(iframe);
+      iframe.focus();
+    });
+
+    media.append(play);
+  }
+
   slide.append(media);
 
   const body = makeEl("div", "slide-body");
@@ -202,11 +286,19 @@ const buildSlide = (item, date, index, kind) => {
     body.append(time);
   }
 
-  if (kind === "news" && item.title) body.append(makeEl("h3", "slide-title", String(item.title)));
-  if (item.caption) body.append(makeEl("p", "slide-text", String(item.caption)));
+  if (title) body.append(makeEl("h3", "slide-title", title));
+  if (caption) body.append(makeEl("p", "slide-text", caption));
+
+  if (video) {
+    const videoLink = makeEl("a", "slide-link", `Watch on ${video.provider} ↗`);
+    videoLink.href = video.watch;
+    videoLink.target = "_blank";
+    videoLink.rel = "noopener noreferrer";
+    body.append(videoLink);
+  }
 
   const postUrl = safeUrl(item.facebook_url);
-  if (kind === "news" && postUrl) {
+  if (kind === "news" && postUrl && (!video || postUrl !== video.watch)) {
     const link = makeEl("a", "slide-link", "Read on Facebook ↗");
     link.href = postUrl;
     link.target = "_blank";
