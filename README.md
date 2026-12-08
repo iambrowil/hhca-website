@@ -11,9 +11,12 @@ hhca-website/
 ├── css/
 │   └── style.css         All visual design and responsive layout
 ├── js/
-│   └── script.js         Menu, header, active-link and footer-year behaviour
+│   └── script.js         Menu, header, active-link, footer year and sliders
+├── data/
+│   ├── gallery.json      Photo gallery entries (newest shown first)
+│   └── news.json         News entries (newest shown first)
 ├── assets/
-│   ├── hhca-logo.webp    School emblem (header and footer)
+│   ├── hhca-logo.webp    School emblem (header, footer and browser tab icon)
 │   └── hero-lobby.webp   Hero background photo
 └── README.md
 ```
@@ -32,6 +35,10 @@ framework.
   (based on scroll position; no library needed).
 - **Hero section** using `assets/hero-lobby.webp` with a maroon vignette,
   centred decorative circles and readable text.
+- **Photo gallery and news sliders** that read their entries from
+  `data/gallery.json` and `data/news.json`. Newest entries appear first, and
+  visitors can swipe or use the arrow buttons. If a file is missing or empty,
+  a friendly message is shown instead of an empty row.
 - **Sections:** About (expandable Mission / Vision / School history), HHCA at a
   glance, Academics, Admissions, Student Life, Photo gallery, Announcements,
   News and Contact.
@@ -43,16 +50,18 @@ framework.
 
 ## Preview locally
 
-Open `index.html` in a browser. If you have Python 3 installed, you can also
-run a small local server from this folder:
+The gallery and news sliders load their content with JavaScript `fetch`, and
+browsers block that for pages opened directly from disk. Use a small local
+server so the sliders work just like they do on the live site:
 
 ```sh
 cd /public/hhca-website
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-Any other static server also works. A server is recommended so relative paths
-behave the same way as on the live site.
+Any other static server also works (for example the preview button in Acode).
+Opening `index.html` directly still shows the page, but the gallery and news
+rows will show their "coming soon" message.
 
 ## Published site
 
@@ -68,16 +77,39 @@ minute, then refresh).
 - **Colours and spacing** start in the `:root` design tokens at the top of
   `css/style.css`.
 - **Behaviour** lives in `js/script.js`.
-- To replace a photo, overwrite the file in `assets/` using the same filename,
-  or update the `src` / `url(...)` path in the HTML / CSS.
+- **Gallery and news** live in `data/gallery.json` and `data/news.json`. Each
+  entry needs a `date` in `YYYY-MM-DD` form. Order in the file does not matter:
+  the page always shows the newest entry first.
+  - Gallery entry: `date`, `image`, `alt`, `caption`.
+  - News entry: `date`, `title`, and optionally `image`, `alt`, `caption` and
+    `facebook_url`.
+  - `image` can be a path such as `./assets/photo.webp` or a full web address.
+    `alt` is the short description read aloud by screen readers.
+- **Photos:** put new image files in `assets/`, then point the JSON `image` field
+  (or the HTML/CSS) at the new filename.
+- **Hero video:** a ready-to-use `<video>` example is commented out in
+  `index.html` under the hero. Uncomment it after adding `assets/hero.mp4` and
+  `assets/hero-poster.webp`.
+
+Example gallery entry:
+
+```json
+{
+  "date": "2026-12-05",
+  "image": "./assets/photo-name.webp",
+  "alt": "Students working together in a classroom",
+  "caption": "Science week activity"
+}
+```
 
 ## Current limitations
 
-- Mission, vision, school history, statistics, programs and news cards are
-  **placeholders** and must be replaced with verified, school-approved content.
-- Photos in the gallery, student-life and news areas are **placeholders**.
-  Use only images approved by the school, with parent/guardian permission for
-  students.
+- Mission, vision, school history, statistics, programs and announcement text
+  are **placeholders** and must be replaced with verified, school-approved
+  content.
+- The entries in `data/gallery.json` and `data/news.json` are **sample
+  placeholders**. Replace them with approved school photos and posts. Use only
+  images approved by the school, with parent/guardian permission for students.
 - Contact and enrollment currently link to the school's **Facebook page**;
   there is no contact form, email address or phone number on the page.
 - There is **no login, student records, grades, attendance or database**, and
@@ -91,7 +123,8 @@ minute, then refresh).
 
 1. Verify all school history, programs and statistics with the administration.
 2. Replace introductory copy with approved school messaging.
-3. Add approved photographs with the required permissions.
+3. Replace the sample entries in `data/gallery.json` and `data/news.json` with
+   real, approved content and photographs.
 4. Add verified contact details (phone/email) if the school wants them public.
 5. Add a privacy notice before introducing any forms or student information.
 6. Remove the `noindex, nofollow` meta tag once the site is ready to be found.

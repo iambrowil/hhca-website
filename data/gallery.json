@@ -1,0 +1,41 @@
+{
+  "_help": "Each photo needs a date (YYYY-MM-DD), an image path or web address, and a short description for screen readers (alt). Order in this file does not matter: the website always shows the newest first.",
+  "items": [
+    {
+      "date": "2026-12-05",
+      "image": "",
+      "alt": "",
+      "caption": "SAMPLE ENTRY: replace with an approved school photo."
+    },
+    {
+      "date": "2026-11-28",
+      "image": "",
+      "alt": "",
+      "caption": "SAMPLE ENTRY: classroom learning."
+    },
+    {
+      "date": "2026-11-14",
+      "image": "",
+      "alt": "",
+      "caption": "SAMPLE ENTRY: school event."
+    },
+    {
+      "date": "2026-10-30",
+      "image": "",
+      "alt": "",
+      "caption": "SAMPLE ENTRY: student activity."
+    },
+    {
+      "date": "2026-10-12",
+      "image": "",
+      "alt": "",
+      "caption": "SAMPLE ENTRY: campus facilities."
+    },
+    {
+      "date": "2026-09-25",
+      "image": "",
+      "alt": "",
+      "caption": "SAMPLE ENTRY: teachers and staff."
+    }
+  ]
+}

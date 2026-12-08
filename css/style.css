@@ -206,11 +206,33 @@ h2 em { color: var(--maroon); font-weight: 600; }
 
 /* Photo gallery */
 .gallery h2 { margin-bottom: 36px; }
-.gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.gallery-tile { aspect-ratio: 4 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; border: 1px dashed #c9b6b4; background: var(--cream); color: var(--muted); }
-.gallery-tile:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
-.gallery-tile span { color: var(--maroon); font-size: 12px; font-weight: 700; letter-spacing: .16em; }
-.gallery-tile small { font-size: 13px; overflow-wrap: anywhere; }
+
+/* Sliders (gallery and news). Cards scroll sideways, newest on the left. */
+.slider-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.slider-hint { margin: 0; color: var(--muted); font-size: 13px; }
+.slider-controls { display: flex; flex-shrink: 0; gap: 10px; }
+.slider-btn { width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 1px solid #d8c7c5; border-radius: 50%; background: #fff; color: var(--maroon); font: 400 20px/1 var(--sans); cursor: pointer; transition: background .2s ease, color .2s ease, opacity .2s ease; }
+.slider-btn:hover:not(:disabled) { background: var(--maroon); color: #fff; }
+.slider-btn:disabled { opacity: .35; cursor: default; }
+.slider-track { display: flex; gap: 16px; padding: 4px 2px 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: #cda5b0 transparent; }
+.slider-track:focus-visible { outline: 2px solid var(--maroon); outline-offset: 4px; }
+.slider-status { margin: 0; padding: 36px 0; color: var(--muted); font-size: 15px; }
+
+.slide { flex: 0 0 min(80vw, 330px); display: flex; flex-direction: column; border: 1px solid var(--line); background: #fff; scroll-snap-align: start; }
+.slide-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--cream); }
+.slide-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.slide:hover .slide-media img { transform: scale(1.05); }
+.slide-empty { position: absolute; inset: 10px; display: grid; place-items: center; border: 1px dashed #c9b6b4; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .16em; }
+.slide-badge { position: absolute; top: 12px; left: 12px; z-index: 1; padding: 4px 10px; background: var(--maroon); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+.slide-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 22px; }
+.slide-date { color: var(--maroon); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.slide-title { margin: 0; font: 600 21px/1.3 var(--serif); }
+.slide-text { display: -webkit-box; margin: 0; overflow: hidden; color: var(--muted); font-size: 14px; line-height: 1.7; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; }
+.slide-link { align-self: flex-start; margin-top: 4px; padding-bottom: 3px; color: var(--maroon); font-size: 13px; font-weight: 700; text-decoration: none; border-bottom: 1px solid #cda5b0; }
+
+/* Cards fade up as they slide into view (class added by script.js) */
+.js-reveal .slide { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s ease; }
+.js-reveal .slide.is-visible { opacity: 1; transform: none; }
 
 /* Announcements */
 .announcements { background: var(--cream); }
@@ -224,13 +246,6 @@ h2 em { color: var(--maroon); font-weight: 600; }
 .updates-top { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 35px; }
 .updates-top h2 { margin-bottom: 0; }
 .updates-top .underlined-link { margin-bottom: 8px; }
-.news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.news-card { display: flex; flex-direction: column; border: 1px solid var(--line); background: #fff; }
-.news-image-placeholder { aspect-ratio: 16 / 10; display: grid; place-items: center; border-bottom: 1px solid var(--line); background: var(--cream); color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .16em; }
-.news-card-content { display: flex; flex-direction: column; gap: 10px; padding: 24px; }
-.news-category { margin: 0; color: var(--maroon); font-size: 12px; font-weight: 700; letter-spacing: .14em; }
-.news-card-content h3 { margin: 0; font: 600 21px/1.3 var(--serif); }
-.news-card-content > p:last-child { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
 
 /* Contact */
 .contact { background: #f7f3f1; }
@@ -277,7 +292,6 @@ h2 em { color: var(--maroon); font-weight: 600; }
   .admissions-grid { grid-template-columns: 1fr; gap: 30px; }
   .announcement-panel { grid-template-columns: 58px 1fr; }
   .announcement-panel .button { grid-column: 1 / -1; justify-self: start; }
-  .news-grid { grid-template-columns: repeat(2, 1fr); }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
   .community { grid-template-columns: 1fr .55fr; }
 
@@ -312,13 +326,9 @@ h2 em { color: var(--maroon); font-weight: 600; }
   .community { grid-template-columns: 1fr; padding-bottom: 95px; }
   .community-mark { justify-self: start; max-width: 100%; margin: 22px 0 10px; }
 
-  .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .gallery-tile { padding: 10px; }
-  .gallery-tile span { letter-spacing: .08em; }
 
   .announcement-panel { grid-template-columns: 1fr; }
   .announcement-icon { width: 52px; height: 52px; }
-  .news-grid { grid-template-columns: 1fr; }
 
   .footer-main { flex-direction: column; align-items: flex-start; }
   .footer-links { gap: 12px; }
@@ -329,5 +339,6 @@ h2 em { color: var(--maroon); font-weight: 600; }
 /* ---------- 9. Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .slider-track { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }

@@ -3,6 +3,7 @@
    2. Footer year
    3. Sticky header shadow on scroll
    4. Active navigation link highlighting
+   5. Gallery and News sliders (content comes from the /data folder)
 */
 
 /* ---------- 1. Mobile navigation ---------- */
@@ -131,3 +132,172 @@ if (trackedSections.length) {
   window.addEventListener("scroll", requestUpdate, { passive: true });
   window.addEventListener("resize", requestUpdate);
 }
+
+
+/* ---------- 5. Gallery and News sliders ----------
+   Content comes from JSON files in the /data folder. Every entry has a
+   date, and the slider always shows the newest first on the left, no matter
+   what order the entries are in the file. Text is inserted with textContent
+   (never as HTML), so nothing typed in an admin page can inject code. */
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const dateFormatter = new Intl.DateTimeFormat("en-PH", { year: "numeric", month: "short", day: "numeric" });
+
+/** Reads "YYYY-MM-DD" as a local date, so the day never shifts by timezone. */
+const parseDate = (value) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ""));
+  return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : null;
+};
+
+/** Accepts only normal web addresses. Blocks "javascript:" and similar. */
+const safeUrl = (value) => {
+  if (!value || typeof value !== "string") return null;
+  try {
+    const url = new URL(value, window.location.href);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch (error) {
+    return null;
+  }
+};
+
+/** Small helper: create an element with a class and plain text. */
+const makeEl = (tag, className, text) => {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+};
+
+/** Builds one card. Used by both the gallery and the news slider. */
+const buildSlide = (item, date, index, kind) => {
+  const slide = makeEl("article", "slide");
+  const media = makeEl("div", "slide-media");
+
+  const showPlaceholder = () => media.append(makeEl("span", "slide-empty", "PHOTO PLACEHOLDER"));
+  const imageUrl = safeUrl(item.image);
+
+  if (imageUrl) {
+    const img = document.createElement("img");
+    img.src = imageUrl;
+    img.alt = item.alt ? String(item.alt) : "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.addEventListener("error", () => {
+      img.remove();
+      showPlaceholder();
+    });
+    media.append(img);
+  } else {
+    showPlaceholder();
+  }
+
+  if (index === 0) media.append(makeEl("span", "slide-badge", "LATEST"));
+  slide.append(media);
+
+  const body = makeEl("div", "slide-body");
+
+  if (date) {
+    const time = makeEl("time", "slide-date", dateFormatter.format(date));
+    time.dateTime = String(item.date).slice(0, 10);
+    body.append(time);
+  }
+
+  if (kind === "news" && item.title) body.append(makeEl("h3", "slide-title", String(item.title)));
+  if (item.caption) body.append(makeEl("p", "slide-text", String(item.caption)));
+
+  const postUrl = safeUrl(item.facebook_url);
+  if (kind === "news" && postUrl) {
+    const link = makeEl("a", "slide-link", "Read on Facebook ↗");
+    link.href = postUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    body.append(link);
+  }
+
+  slide.append(body);
+  return slide;
+};
+
+/** Loads the JSON file, sorts newest first, and wires up the arrows. */
+const initSlider = async (root) => {
+  const track = root.querySelector(".slider-track");
+  const prev = root.querySelector('[data-dir="-1"]');
+  const next = root.querySelector('[data-dir="1"]');
+  const source = root.dataset.src;
+  const kind = root.dataset.slider;
+
+  if (!track || !prev || !next || !source) return;
+
+  const showMessage = () => {
+    track.replaceChildren(makeEl("p", "slider-status", root.dataset.empty || "Content is coming soon."));
+    prev.disabled = true;
+    next.disabled = true;
+  };
+
+  let items = [];
+  try {
+    const response = await fetch(source, { cache: "no-cache" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    items = Array.isArray(data.items) ? data.items.filter((item) => item && typeof item === "object") : [];
+  } catch (error) {
+    showMessage();
+    return;
+  }
+
+  /* Newest first. Entries without a valid date go to the end. */
+  const entries = items
+    .map((item) => ({ item, date: parseDate(item.date) }))
+    .sort((a, b) => (b.date ? b.date.getTime() : 0) - (a.date ? a.date.getTime() : 0));
+
+  if (!entries.length) {
+    showMessage();
+    return;
+  }
+
+  const cards = entries.map(({ item, date }, index) => buildSlide(item, date, index, kind));
+  track.replaceChildren(...cards);
+
+  /* Cards fade up as they come into view */
+  if ("IntersectionObserver" in window) {
+    track.classList.add("js-reveal");
+    const revealObserver = new IntersectionObserver(
+      (observed) => {
+        observed.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        });
+      },
+      { root: track, threshold: 0.15 }
+    );
+    cards.forEach((card, index) => {
+      card.style.transitionDelay = `${(index % 4) * 70}ms`;
+      revealObserver.observe(card);
+    });
+  }
+
+  /* Arrow buttons: left = newer, right = older */
+  const updateButtons = () => {
+    const maxScroll = track.scrollWidth - track.clientWidth - 2;
+    prev.disabled = track.scrollLeft <= 2;
+    next.disabled = track.scrollLeft >= maxScroll;
+  };
+
+  const slideBy = (direction) => {
+    track.scrollBy({
+      left: direction * Math.max(track.clientWidth * 0.85, 240),
+      behavior: reduceMotion.matches ? "auto" : "smooth",
+    });
+  };
+
+  prev.addEventListener("click", () => slideBy(-1));
+  next.addEventListener("click", () => slideBy(1));
+  track.addEventListener("scroll", updateButtons, { passive: true });
+  window.addEventListener("resize", updateButtons);
+  updateButtons();
+};
+
+document.querySelectorAll("[data-slider]").forEach((root) => {
+  initSlider(root);
+});

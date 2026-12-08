@@ -1,0 +1,37 @@
+{
+  "_help": "Each post needs a date (YYYY-MM-DD) and a title. Image, caption and facebook_url are optional. Order in this file does not matter: the website always shows the newest first.",
+  "items": [
+    {
+      "date": "2026-12-05",
+      "title": "Sample post title",
+      "image": "",
+      "alt": "",
+      "caption": "SAMPLE ENTRY: replace this with the caption of a real school post.",
+      "facebook_url": "https://www.facebook.com/hhca.sc"
+    },
+    {
+      "date": "2026-11-20",
+      "title": "Sample school activity",
+      "image": "",
+      "alt": "",
+      "caption": "SAMPLE ENTRY: replace this with a real school activity.",
+      "facebook_url": "https://www.facebook.com/hhca.sc"
+    },
+    {
+      "date": "2026-11-02",
+      "title": "Sample school announcement",
+      "image": "",
+      "alt": "",
+      "caption": "SAMPLE ENTRY: replace this with a real announcement.",
+      "facebook_url": ""
+    },
+    {
+      "date": "2026-10-10",
+      "title": "Sample older post",
+      "image": "",
+      "alt": "",
+      "caption": "SAMPLE ENTRY: older posts appear to the right.",
+      "facebook_url": ""
+    }
+  ]
+}
